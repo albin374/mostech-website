@@ -113,7 +113,7 @@ const HeroSection = () => {
             mask-composite: intersect;
           }
           @media (max-width: 900px) {
-            .hero-newyear { align-items: flex-end; }
+            .hero-newyear { align-items: flex-end; padding-bottom: 56px; }
             .hero-newyear img { width: 100%; }
           }
         `}</style>
@@ -143,8 +143,8 @@ const HeroSection = () => {
               <span style={{ display: 'block', color: '#ffffff' }}>Stronger Tomorrow.</span>
             </h1>
             <p className="hero-subtitle">
-              We deliver cutting-edge AI, software, and digital<br />
-              solutions designed to automate, optimize, and<br />
+              We deliver cutting-edge AI, software, and digital{' '}<br />
+              solutions designed to automate, optimize, and{' '}<br />
               accelerate your business growth.
             </p>
             <div className="hero-buttons">
