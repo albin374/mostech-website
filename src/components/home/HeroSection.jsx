@@ -9,6 +9,10 @@ const videos = [
   "/banner2 final (online-video-cutter.com).mp4"
 ];
 
+// New Year banner slide (file: public/banner-2027.jpg)
+const newYearImage = "/banner-2027.jpg";
+const newYearSeconds = 6;
+
 const statsData = [
   { icon: Globe, value: '25+', label: 'Countries Served' },
   { icon: Calendar, value: '8+', label: 'Years of Industry Experience' },
@@ -17,15 +21,24 @@ const statsData = [
 ];
 
 const HeroSection = () => {
-  const [activeVideo, setActiveVideo] = useState(0);
+  // Slide 0 = 2027 banner, slides 1-3 = videos
+  const [activeSlide, setActiveSlide] = useState(0);
+  const isNewYear = activeSlide === 0;
+  const activeVideo = activeSlide - 1;
   const videoRefs = [useRef(null), useRef(null), useRef(null)];
   const statsRef = useRef(null);
 
   useEffect(() => {
-    if (videoRefs[activeVideo] && videoRefs[activeVideo].current) {
-      videoRefs[activeVideo].current.play().catch(e => console.log("Video auto-play prevented:", e));
+    if (isNewYear) {
+      const timer = setTimeout(() => setActiveSlide(1), newYearSeconds * 1000);
+      return () => clearTimeout(timer);
     }
-  }, [activeVideo]);
+    const video = videoRefs[activeVideo].current;
+    if (video) {
+      video.currentTime = 0;
+      video.play().catch(e => console.log("Video auto-play prevented:", e));
+    }
+  }, [activeSlide]);
 
   useEffect(() => {
     const scrollInterval = setInterval(() => {
@@ -46,7 +59,7 @@ const HeroSection = () => {
   }, []);
 
   const handleVideoEnd = () => {
-    setActiveVideo(prev => (prev + 1) % videos.length);
+    setActiveSlide(prev => (prev + 1) % (videos.length + 1));
   };
 
   return (
@@ -60,7 +73,6 @@ const HeroSection = () => {
             src={src}
             muted
             playsInline
-            autoPlay={index === 0}
             preload="auto"
             onEnded={index === activeVideo ? handleVideoEnd : undefined}
             style={{
@@ -76,6 +88,36 @@ const HeroSection = () => {
             }}
           />
         ))}
+
+        {/* 2027 New Year slide - comes in from the right */}
+        <div className={`hero-newyear ${isNewYear ? 'is-active' : ''}`}>
+          <img src={newYearImage} alt="Happy New Year 2027" />
+        </div>
+        <style>{`
+          .hero-newyear {
+            position: absolute; inset: 0; z-index: 3;
+            display: flex; align-items: center; justify-content: flex-end;
+            background: linear-gradient(180deg, #002ea8 0%, #0041cf 58%, #0039c4 100%);
+            opacity: 0; transform: translateX(100%); pointer-events: none;
+            transition: opacity 0.5s ease, transform 0s linear 0.5s;
+          }
+          .hero-newyear.is-active {
+            opacity: 1; transform: translateX(0);
+            transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+          }
+          .hero-newyear img {
+            width: 54%; height: auto;
+            -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%), linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+            -webkit-mask-composite: source-in;
+            mask-image: linear-gradient(90deg, transparent, #000 7%), linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+            mask-composite: intersect;
+          }
+          @media (max-width: 900px) {
+            .hero-newyear { align-items: flex-end; }
+            .hero-newyear img { width: 100%; }
+          }
+        `}</style>
+
         {/* Blue Shade Overlay */}
         <div style={{
           position: 'absolute',
@@ -85,6 +127,7 @@ const HeroSection = () => {
           height: '100%',
           backgroundColor: 'rgba(2, 12, 76, 0.4)',
           zIndex: 5,
+          opacity: isNewYear ? 0 : 1,
           pointerEvents: 'none'
         }}></div>
       </div>
@@ -115,7 +158,11 @@ const HeroSection = () => {
           </div>
 
           {/* Right Side: Stats Cards */}
-          <div className="hero-stats-grid" ref={statsRef}>
+          <div
+            className="hero-stats-grid"
+            ref={statsRef}
+            style={{ visibility: isNewYear ? 'hidden' : 'visible' }}
+          >
             {[...statsData, ...statsData, ...statsData].map((stat, index) => (
               <div className="hero-stat-card" key={index}>
                 <div className="hero-stat-icon">
