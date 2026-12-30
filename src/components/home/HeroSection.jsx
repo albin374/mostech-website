@@ -9,8 +9,9 @@ const videos = [
   "/banner2 final (online-video-cutter.com).mp4"
 ];
 
-// New Year banner slide (file: public/banner-2027.jpg)
-const newYearImage = "/banner-2027.jpg";
+// New Year banner slide (desktop: public/web_banner.webp, mobile: public/web_banner_mobile.webp)
+const newYearImage = "/web_banner.webp";
+const newYearMobileImage = "/web_banner_mobile.webp";
 const newYearSeconds = 6;
 
 const statsData = [
@@ -91,7 +92,10 @@ const HeroSection = () => {
 
         {/* 2027 New Year slide - comes in from the right */}
         <div className={`hero-newyear ${isNewYear ? 'is-active' : ''}`}>
-          <img src={newYearImage} alt="Happy New Year 2027" />
+          <picture>
+            <source media="(max-width: 900px)" srcSet={newYearMobileImage} />
+            <img src={newYearImage} alt="Happy New Year 2027" />
+          </picture>
         </div>
         <style>{`
           .hero-newyear {
@@ -105,6 +109,9 @@ const HeroSection = () => {
             opacity: 1; transform: translateX(0);
             transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
           }
+          .hero-newyear picture {
+            display: flex; justify-content: flex-end; width: 100%;
+          }
           .hero-newyear img {
             width: 54%; height: auto;
             -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%), linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
@@ -113,8 +120,12 @@ const HeroSection = () => {
             mask-composite: intersect;
           }
           @media (max-width: 900px) {
-            .hero-newyear { align-items: flex-end; padding-bottom: 56px; }
-            .hero-newyear img { width: 100%; }
+            .hero-newyear { align-items: flex-end; padding-bottom: 0; }
+            .hero-newyear picture { width: 100%; height: 100%; }
+            .hero-newyear img {
+              width: 100%; height: 100%; object-fit: cover; object-position: center bottom;
+              -webkit-mask-image: none; mask-image: none;
+            }
           }
         `}</style>
 
